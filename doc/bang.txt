@@ -26,8 +26,9 @@ buffer alone. |bang-differences| has the full list.
 Neovim 0.11 or newer, on Unix. |getregionpos()| resolves the region and the
 "shellcmdline" |:command-completion| type completes the command line; both
 first appear in 0.11. On anything older the plugin registers nothing and
-warns once. Windows is not supported yet: 'shellquote' and 'shellxquote' are
-ignored, see issue #20.
+warns once. Windows is not fully supported yet: command quoting follows
+'shellquote' and 'shellxquote', but the differential test oracle needs Unix
+tools and Windows CI is not configured. See issue #20.
 
 |:checkhealth| bang reports this gate, |g:bang|, the default keys and 'shell'.
 

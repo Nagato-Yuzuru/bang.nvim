@@ -194,6 +194,29 @@ T["D6.1 argv is &shell then &shellcmdflag split on whitespace then the command"]
   eq(H.log_shell(child, log).argv, { "-a", "-b", "sort -r" })
 end
 
+T["D6.1 argv honours shellquote and shellxquote"] = function()
+  local cases = {
+    { shellquote = '"', shellxquote = "", expected = '"sort -r"' },
+    { shellquote = "", shellxquote = '"', expected = '"sort -r"' },
+    { shellquote = "", shellxquote = '"(', expected = '"(sort -r)"' },
+  }
+  for _, case in ipairs(cases) do
+    local log = H.use_log_shell(child)
+    child.o.shellquote, child.o.shellxquote = case.shellquote, case.shellxquote
+    H.set_lines(child, { "one" })
+    H.run(child, "sort -r", H.linewise(1, 1))
+    eq(H.log_shell(child, log).argv, { "-c", case.expected })
+  end
+end
+
+T["D6.1 shellxescape escapes characters inside parenthesised shellxquote"] = function()
+  local log = H.use_log_shell(child)
+  child.o.shellquote, child.o.shellxquote, child.o.shellxescape = "", "(", "&|"
+  H.set_lines(child, { "one" })
+  H.run(child, "printf 'a&b|c'", H.linewise(1, 1))
+  eq(H.log_shell(child, log).argv, { "-c", "(printf 'a^&b^|c')" })
+end
+
 T["D6.1 the command runs in the current working directory"] = function()
   local log = H.use_log_shell(child)
   local dir =
