@@ -17,7 +17,7 @@ jobs:
           # git-cliff walks the history back to the previous tag.
           fetch-depth: 0
           fetch-tags: true
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       # The notes come from the commit subjects, grouped by cliff.toml, as a
       # draft: read, edit and publish by hand.
       - run: git cliff --latest --output notes.md
