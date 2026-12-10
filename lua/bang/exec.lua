@@ -126,6 +126,35 @@ function M.shell_words()
   return words(vim.o.shell)
 end
 
+---Quote a command the way `:!` does using the Windows shell options.
+---@param cmd string
+---@return string
+local function quote_command(cmd)
+  local xquote = vim.o.shellxquote
+  if xquote ~= "" then
+    if xquote == "(" then
+      local escape_chars = vim.o.shellxescape
+      if escape_chars ~= "" then
+        cmd = cmd:gsub(".", function(char)
+          if escape_chars:find(char, 1, true) then
+            return "^" .. char
+          end
+        end)
+      end
+      return "(" .. cmd .. ")"
+    elseif xquote == '"(' then
+      return '"(' .. cmd .. ')"'
+    end
+    return xquote .. cmd .. xquote
+  end
+
+  local quote = vim.o.shellquote
+  if quote ~= "" then
+    return quote .. cmd .. quote
+  end
+  return cmd
+end
+
 ---The argv `!` would use. Both 'shell' and 'shellcmdflag' may carry arguments
 ---(`csh -f`, and pwsh sets three flags), so both are split (D6.1, R6).
 ---@param cmd string
@@ -133,7 +162,7 @@ end
 function M.argv(cmd)
   local argv = M.shell_words()
   vim.list_extend(argv, words(vim.o.shellcmdflag))
-  argv[#argv + 1] = cmd
+  argv[#argv + 1] = quote_command(cmd)
   return argv
 end
 
