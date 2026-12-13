@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        neovim: [v0.11.0, stable, nightly]
+        neovim: [v0.11.0, v0.12.0, stable, nightly]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
@@ -98,10 +98,11 @@ jobs:
           merge-multiple: true
           path: result
       # A shields.io endpoint file: the range from the oldest to the newest
-      # release, then nightly. A failed one is marked, and the badge is red
-      # when any failed. A failed upload fails its test job but leaves no
-      # result here, so a failed `test` with only passing results means a
-      # version is missing: publish nothing rather than a green badge.
+      # release, then nightly. When a release fails, every release is listed so
+      # the failing one is marked, and the badge turns red. A failed upload
+      # fails its test job but leaves no result here, so a failed `test` with
+      # only passing results means a version is missing: publish nothing rather
+      # than a green badge.
       - env:
           TESTS: ${{ needs.test.result }}
         run: |
@@ -116,8 +117,8 @@ jobs:
                 [ (map(select(.name != "nightly"))
                     | group_by(.name) | map({name: .[0].name, ok: all(.[]; .ok)})
                     | sort_by(.name | [scan("[0-9]+") | tonumber])
-                    | if length > 1 then [first, last] else . end
-                    | map(mark) | join(" – ")) ]
+                    | if all(.ok) and length > 1 then [first, last] | map(mark) | join(" – ")
+                      else map(mark) | join(" · ") end) ]
                 + map(select(.name == "nightly") | mark)
                 | join(" · ")),
               color: (if all(.ok) then "brightgreen" else "red" end)
